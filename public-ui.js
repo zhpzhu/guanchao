@@ -121,3 +121,21 @@ function quick(role){
 }
 $('quick').onclick=e=>{if(e.target.dataset.quick)quick(e.target.dataset.quick)}
 quick('home')
+
+for(const el of [$('pairA'),$('pairB')])for(const k of ids)el.add(new Option(data[k].name,k))
+for(const [id,k] of [['pairA','DGS10'],['pairB','DFII10']])if(series[k])$(id).value=k
+function pair(){
+ const a=series[$('pairA').value],b=series[$('pairB').value],out=$('paired')
+ if(a.f!==b.f||a===b){out.textContent='请选两条不同且频率相同的指标。';return}
+ const m=new Map(b.p),r=a.p.filter(([t])=>m.has(t)).slice(-60).map(([t,v])=>[t,v,m.get(t)])
+ if(r.length<3){out.textContent='可比日期少于三个，暂不画图。';return}
+ const colors=['#00796b','#b45b1b']
+ const lines=[1,2].map(i=>{
+ const v=r.map(x=>x[i]),avg=v.reduce((s,t)=>s+t,0)/v.length
+ const sd=Math.sqrt(v.reduce((s,t)=>s+(t-avg)**2,0)/v.length)
+ return v.map(t=>sd?(t-avg)/sd:0)
+ })
+ const limit=Math.max(1,...lines.flat().map(Math.abs))
+ out.innerHTML='<p>'+r[0][0]+' 至 '+r.at(-1)[0]+' · '+r.length+' 个共同日期</p>'+[a,b].map((x,i)=>'<b style="color:'+colors[i]+'">'+safe(x.name)+'　'+fmt(r[0][i+1])+' → '+fmt(r.at(-1)[i+1])+safe(x.unit)+' · '+x.status+'</b>　').join('')+'<svg viewBox="0 0 840 190" style="display:block;width:100%"><path stroke="#bbcdd2" d="M10 95H830"/>'+lines.map((v,i)=>'<polyline stroke="'+colors[i]+'" fill="none" stroke-width="2" points="'+v.map((y,j)=>[10+j*820/(r.length-1),95-86*y/limit]).join(' ')+'"/>').join('')+'</svg><small>最近最多 60 期。分别减去均值后除以标准差，水平线为均值。只比较走势，不能据此判断因果；不同市场收盘时刻可能不同。</small>'
+}
+$('pairA').onchange=$('pairB').onchange=pair;pair()
