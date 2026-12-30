@@ -4,7 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '27 2,14 * * *'
+    - cron: '27 2,8,14,20 * * *'
 permissions:
   contents: read
   pages: write
@@ -29,6 +29,11 @@ jobs:
           path: previous.json
           key: snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: snapshot-v2-
+      - name: Recover published snapshot on cache miss
+        run: |
+          if [ ! -s previous.json ]; then
+            curl -fsSL --max-time 25 https://zhpzhu.github.io/guanchao/indicators.json -o previous.json || exit 1
+          fi
       - run: node public.mjs
       - run: node verify-build.mjs && cp dist/indicators.json previous.json
       - uses: actions/cache/save@v4

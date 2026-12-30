@@ -56,7 +56,15 @@ if(rev>=3){
  await p.click('[data-role=home]')
  assert.equal(await p.locator('#scenario input').first().inputValue(),'1000')
  }
- // later checks
+ if(rev>=5){
+ await tab('review')
+ const count=await p.locator('#records article').count()
+ assert(count>0)
+ console.log('journal',count,await p.locator('#score').innerText())
+ const download=p.waitForEvent('download');await p.click('#exportLog');await download
+ await p.selectOption('#resultFilter','待验证')
+ assert(await p.locator('#records article').count()>0)
+ }
 assert.deepEqual(errors,[])
 console.log('OK '+version)
 }finally{await b.close()}

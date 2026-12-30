@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>观潮 · 全球经济观察台</title><style>/*STYLE*/</style>
 <header><strong>观潮</strong><span>全球经济观察台</span><small id="stamp"></small><a href="https://github.com/zhpzhu/guanchao">GitHub ↗</a></header>
 <main>
-<nav id="tabs"><button data-tab="overview">今日观察</button><button data-tab="radar">事件雷达</button><button data-tab="action">我的情景</button><button data-tab="library">指标与走势</button><button data-tab="past">历史案例</button><button data-tab="method">来源与更新</button></nav>
-<section id="overview"><div id="digest"></div><div id="focus" class="grid"></div><div id="brief"></div><div id="study"></div><div id="caseList"></div></section>
+<nav id="tabs"><button data-tab="overview">今日观察</button><button data-tab="radar">事件雷达</button><button data-tab="action">我的情景</button><button data-tab="library">指标与走势</button><button data-tab="past">历史案例</button><button data-tab="review">判断复盘</button><button data-tab="method">来源与更新</button></nav>
+<section id="overview"><button hidden id="refreshTip">已有新报告，点击刷新并清空情景输入</button><div id="digest"></div><div id="headlineChange" style="margin-top:10px"></div><div id="focus" class="grid"></div><div id="brief"></div><div id="study"></div><div id="caseList"></div></section>
 <section id="radar"><h2>事件雷达</h2><p>标题和日期来自发布方，点原文查完整内容。按主题连接当前数据，推演的是条件情景。没有合适指标时只留线索。</p><div id="newsFilter" class="row"><input id="findNews" type="search" placeholder="搜索新闻或机构"><select id="channel"><option value="">全部渠道</option></select><select id="match"><option value="">全部线索</option><option value="1">有传导分析</option><option value="0">只看未判断</option></select><span id="hits"></span></div><div id="feed" class="cols"></div><button id="next">再看 16 条</button></section>
 <section id="action"><div id="perspective" class="study-links"></div><div id="prompt"></div>
 <p class="meta">示例金额为人民币元，1 个基点为 0.01 个百分点。所有输入只在当前页内存计算，不上传。以下是压力测试，不是预测。</p>
@@ -12,7 +12,7 @@
 <article><div class="row"><select id="ticker"></select><select id="range"><option value="30">最近 30 期</option><option value="90">最近 90 期</option><option value="500">全部记录</option></select><button id="download">下载 CSV</button></div><div id="detail"></div></article>
 <div id="live" class="grid"></div></section>
 <section id="past"><h2>站在当时，能看出什么？</h2><p>先看当时的数据变化，再展开后续结果。历史为最新可得修订值，不能视作当年实时可用的预测。</p><div id="examples" class="cols"></div></section>
-<section id="method"><h2>来源与更新</h2><article id="health"></article><p>日频阈值 8 天，月频 95 天，年频 480 天。超过阈值或抓取失败会标记并暂停方向判断。中间价、参考汇率、现货与月度均价分别展示。不同市场存在时差。</p><div id="audit"></div>
+<section id="review"><h2>判断复盘</h2><article id="updates"></article><details><summary>最近 120 次更新记录</summary><div id="log"></div></details><h2>方向延续检验</h2><p>首次出现有效非零变化时锁定证据，检验后续数值是否延续同方向。日频等记录日之后 5 个观测，月频等下一统计月。每项同时只留一个待验证判断。持平算不符，明显缺期跳过，缓存与滞后数据暂停评分。该实验不能验证新闻因果或交易收益。</p><div class="row"><span id="score"></span><select id="resultFilter"><option value="">全部记录</option><option>待验证</option><option>符合</option><option>不符</option><option>缺期跳过</option></select><button id="exportLog">导出记录</button></div><div class="cols" id="records"></div></section><section id="method"><h2>来源与更新</h2><article id="health"></article><p>日频阈值 8 天，月频 95 天，年频 480 天。超过阈值或抓取失败会标记并暂停方向判断。中间价、参考汇率、现货与月度均价分别展示。不同市场存在时差。</p><div id="audit"></div>
 <p>公开数据来自美国劳工统计局、美国财政部、纽约联储、欧洲央行、Eurostat、美国能源信息署、世界银行 Pink Sheet、中国国家统计局、人民银行及中国货币网。美元交叉汇率、收益率差值和美国物价同比由本站计算。欧洲央行参考汇率仅供参考。点指标追溯原始来源。</p></section>
 <footer>仅供学习与情景分析 · <a href="https://github.com/zhpzhu/guanchao/discussions">参与讨论</a> · <a href="indicators.json">公开指标 JSON</a> · <a href="https://github.com/zhpzhu/guanchao/actions">更新记录</a></footer>
 </main><script>/*APP*/</script></html>
