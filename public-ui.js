@@ -107,3 +107,17 @@ function brief(){
 brief()
 
 $('onlyNew').onchange=()=>feed(true)
+
+function quick(role){
+ const options={home:['家庭','job','prices','loan'],firm:['企业','factory','fx','metal'],investor:['投资观察','rates','gold','usjobs']}
+ const [label,...keys]=options[role]
+ $('quick').innerHTML='<div class="line"><h3>今天先看这三件事</h3><div class="study-links">'+Object.entries(options).map(([k,a])=>'<button data-quick="'+k+'" class="'+(role===k?'active':'')+'">'+a[0]+'</button>').join('')+'</div></div><div class="quickGrid">'+keys.map(k=>{
+ const x=byTopic[k],m=x.m,d=data[x.key]
+ const source=snap.events.find(e=>e.topic===k&&!e.cached&&e.relation!=='历史线索')
+ const proof=m?'<p class="meta">'+safe(d.name)+' · '+date(d,m.start)+' → '+date(d,m.end)+'<br>'+fmt(m.b)+' → '+fmt(m.v)+' '+safe(d.unit)+'</p>':evidence(x.key,null)
+ return '<div><b>'+x.topic+' · '+x.verdict+'</b>'+proof+'<p>'+(m?x.act:'先核对发布日与原始数据，再决定是否调整。')+'</p><details><summary>查看影响和反证</summary>'+analysis(x)+(source?link(source.url,source.title):'')+'</details></div>'
+ }).join('')+'</div><button id="tryScenario">用我的数字测算 · '+label+' →</button>'
+ $('tryScenario').onclick=()=>{tab('action');document.querySelector('[data-role="'+role+'"]').click()}
+}
+$('quick').onclick=e=>{if(e.target.dataset.quick)quick(e.target.dataset.quick)}
+quick('home')

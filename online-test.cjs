@@ -65,6 +65,15 @@ if(rev>=3){
  await p.selectOption('#resultFilter','待验证')
  assert(await p.locator('#records article').count()>0)
  }
+await tab('overview')
+await p.click('[data-quick=firm]')
+await p.click('#tryScenario')
+assert(await p.locator('#prompt').innerText().then(t=>t.includes('汇率')))
+await tab('radar')
+await p.fill('#findNews','')
+await p.selectOption('#match','')
+await p.check('#onlyNew')
+assert(await p.evaluate(()=>document.querySelectorAll('#feed article').length===Math.min(16,snap.change.events.length)))
 assert.deepEqual(errors,[])
 console.log('OK '+version)
 }finally{await b.close()}
