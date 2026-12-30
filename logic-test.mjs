@@ -14,3 +14,11 @@ for(const x of [{...sample(49,51),fallback:true},{...sample(49,51),stale:true},s
 assert.equal(classify({title:'AI版权争议'}),undefined)
 assert.equal(connect([{title,t:'2026-11-01'}],[after],new Date('2026-11-02'))[0].relation,'数据早于报道')
 console.log('Evidence checks passed',before.verdict,after.verdict,drop.verdict)
+import fs from 'node:fs'
+import vm from 'node:vm'
+const ctx=vm.createContext({})
+vm.runInContext(fs.readFileSync('perspectives.js','utf8'),ctx)
+assert.equal(ctx.scenario('home',[1000,15000,11000,600000,30,25]).gap,2750)
+assert.equal(ctx.scenario('firm',[150000,200000,185000,90000,10000,7,5,100000]).gap,17000)
+assert.equal(ctx.scenario('firm',[150000,200000,185000,300000,10000,7,5,100000]),null)
+assert.equal(ctx.scenario('investor',[100000,150000,20000,-10,5,50,3]).total,-13150)

@@ -42,6 +42,20 @@ if(rev>=3){
  await tab('overview')
  assert(await p.locator('#brief article').count()>=10)
 }
+ if(rev>=4){
+ await tab('action')
+ await p.locator('#scenario input').first().fill('1000')
+ assert.match(await p.locator('#result').innerText(),/2,750/)
+ await p.click('[data-role=firm]')
+ assert((await p.locator('#result').innerText()).includes('需补充资金'))
+ await p.locator('#scenario input').nth(3).fill('300000')
+ assert.match(await p.locator('#result').innerText(),/请检查/)
+ await p.click('[data-role=investor]')
+ assert.match(await p.locator('#result').innerText(),/-13,150/)
+ await p.screenshot({path:'checkpoints/perspective'+rev+'.png'})
+ await p.click('[data-role=home]')
+ assert.equal(await p.locator('#scenario input').first().inputValue(),'1000')
+ }
  // later checks
 assert.deepEqual(errors,[])
 console.log('OK '+version)

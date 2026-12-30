@@ -117,7 +117,9 @@ async function report(){
  }
  for(const [n,u,t] of list.values()){
  if(!u.startsWith(nbs)||! /^(?:1—)?\d+月份(?:国民)?经济|^(?:前三季度|上半年|一季度)经济/.test(n))continue
- const s=(await read(u)).replace(/<[^>]+>|\s|&nbsp;/g,''),month=+t.slice(5,7)===1?12:+t.slice(5,7)-1
+ let raw
+ try{raw=await read(u)}catch{continue}
+ const s=raw.replace(/<[^>]+>|\s|&nbsp;/g,''),month=+t.slice(5,7)===1?12:+t.slice(5,7)-1
  if(!s.includes('城镇调查失业率'))continue
  rows.push([(+t.slice(0,4)-(month>+t.slice(5,7)?1:0))+'-'+String(month).padStart(2,'0')+'-01',s.replace(new RegExp('1—'+month+'月份','g'),'累计期').replace(/(?:上半年|前三季度|一季度)，全国规模以上工业增加值同比[增长下降]+[\d.]+%/g,'累计期')])
  }
@@ -133,7 +135,9 @@ let notices
 async function parseNotices(){
  const result=[]
  for(const [,p,t] of [...(await read(omo)).matchAll(/<a href="([^"]+)"[^>]*istitle="true">[^<]*<\/a><\/font><span class="hui12">([\d-]+)/g)].slice(0,8)){
- const s=(await read(new URL(p,omo).href)).replace(/<[^>]+>|\s|&nbsp;/g,'')
+ let raw
+ try{raw=await read(new URL(p,omo).href)}catch{continue}
+ const s=raw.replace(/<[^>]+>|\s|&nbsp;/g,'')
  const a=s.match(/(隔夜|7天|14天)([\d.]+)%[\d.,]+亿元([\d.,]+)亿元/)
  if(a)result.push([t,a[1],a[2],a[3].replaceAll(',','')])
  }

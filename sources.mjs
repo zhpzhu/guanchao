@@ -18,13 +18,20 @@ export async function gather(now,previous={},offline=false){
  }
  const task=(label,fn)=>tasks.push(async()=>{try{await fn()}catch(e){errors.push(label+' · '+e.message)}})
  const bls={UNRATE:'LNS14000000',CIVPART:'LNS11300000',PAYEMS:'CES0000000001',U6RATE:'LNS13327709',CPIAUCNS:'CUUR0000SA0',CES0500000003:'CES0500000003',CPILFESL:'CUSR0000SA0L1E',JTSJOL:'JTS000000000000000JOL'}
- for(const [k,code] of Object.entries(bls))task(k,async()=>{
- const u='https://api.bls.gov/publicAPI/v2/timeseries/data/'+code+'?startyear='+(year-9)+'&endyear='+year
- const s=JSON.parse(await fetchText(u)).Results.series[0]
- if(s.seriesID!==code)throw Error('代码不一致')
- const p=s.data.filter(x=>/^M(0[1-9]|1[012])$/.test(x.period)).map(x=>[x.year+'-'+x.period.slice(1)+'-01',Number(x.value)])
+ task('美国劳工统计局',async()=>{
+ const root='https://api.bls.gov/publicAPI/v2/timeseries/data/'
+ const res=await fetch(root,{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(20000),body:JSON.stringify({seriesid:Object.values(bls),startyear:String(year-9),endyear:String(year)})})
+ if(!res.ok)throw Error('HTTP '+res.status)
+ const body=await res.json()
+ if(!body.Results?.series?.length)throw Error('未取得批量结果，请核对服务配额')
+ for(const [k,code] of Object.entries(bls)){
+ const s=body.Results.series.find(x=>x.seriesID===code)
+ if(!s){errors.push(k+' 无记录');continue}
+ const p=s.data.filter(x=>/^M(0[1-9]|1[012])$/.test(x.period)&&/^[-.0-9]+$/.test(x.value)).map(x=>[x.year+'-'+x.period.slice(1)+'-01',Number(x.value)])
  const m=new Map(p)
- store(k,k.startsWith('CPI')?p.map(([t,v])=>[t,(v/m.get((+t.slice(0,4)-1)+t.slice(4))-1)*100]):p,'美国劳工统计局',u)
+ try{store(k,k.startsWith('CPI')?p.map(([t,v])=>[t,(v/m.get((+t.slice(0,4)-1)+t.slice(4))-1)*100]):p,'美国劳工统计局',root+code)}
+ catch(e){errors.push(e.message)}
+ }
  })
  for(const real of [false,true])task(real?'实际收益率':'国债曲线',async()=>{
  const base='https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_'+(real?'real_':'')+'yield_curve&field_tdr_date_value='
@@ -75,7 +82,11 @@ export async function gather(now,previous={},offline=false){
  store(key,p,'世界银行 Pink Sheet',page,{name:names[label]+' · 月均价',group:'大宗商品',f:'月',unit})
  }
  })
- expand({time:()=>day,get:fetchText,add:(k,name,group,unit,src,url,load,f='日')=>{
+ expand({time:()=>day,get:async u=>{
+ for(let attempt=0;attempt<2;attempt++){
+ try{return await fetchText(u)}catch(e){if(attempt||!String(u).includes('.gov.cn/'))throw e;await new Promise(r=>setTimeout(r,1300))}
+ }
+ },add:(k,name,group,unit,src,url,load,f='日')=>{
  if(!['CNjob','CNhour','CNpmi','CNcpi','CNind','repoON','repo','1Y','5Y','EUjob'].includes(k))return
  task(name,async()=>store(({CNpmi:'PMI',CNcpi:'CPI'})[k]||k,await load(),src,url))
  }})

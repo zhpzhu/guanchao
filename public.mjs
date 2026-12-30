@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {gather} from './sources.mjs'
 process.chdir(import.meta.dirname)
 const read=f=>fs.readFileSync(f,'utf8'),load=f=>JSON.parse(read(f))
-const version='0.5.3',now=new Date(),offline=process.argv.includes('--offline')
+const version='0.5.4',now=new Date(),offline=process.argv.includes('--offline')
 const old=fs.existsSync('previous.json')?load('previous.json'):{}
 const base={...load('public-baseline.json'),...old.series}
 const newsWarnings=[]
@@ -21,9 +21,9 @@ for(const k of Object.keys({...base,...result.series}).sort()){
 const insights=analyze(series),events=connect(items,insights,now)
 const payload={version,builtAt:now.toISOString(),series,warnings,events,insights,journal:[]}
 const css=read('view.html').split('<style>')[1].split('</style>')[0]+read('study.css')+read('online.css')
-const script=['explain.js','paths.js','classroom.js','public-ui.js'].map(read).join('\n')
+const script=['explain.js','paths.js','classroom.js','public-ui.js','perspectives.js'].map(read).join('\n')
 const encode=x=>JSON.stringify(x).replaceAll('<','\\u003c')
-const app='const snap='+encode({...payload,series:undefined})+',data='+encode(data)+';\n'+script
+const app='const snap='+encode({...payload,series:undefined})+',data='+encode(data)+';\n'+script+'\nperspectives()'
 const html=read('online.html').replace('/*STYLE*/',()=>css).replace('/*APP*/',()=>app)
 fs.mkdirSync('dist',{recursive:true})
 fs.writeFileSync('dist/indicators.json',JSON.stringify(payload))
