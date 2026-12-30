@@ -1,0 +1,17 @@
+# Local data and personal outputs stay outside Git.
+*
+!/.gitignore
+!/.github/
+!/.github/workflows/
+!/.github/workflows/pages.yml
+!/*.mjs
+!/*.js
+!/*.cjs
+!/view.html
+!/study.css
+!/catalog.json
+!/public-baseline.json
+!/README.md
+!/使用说明.md
+!/*.cmd
+

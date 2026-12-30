@@ -1,0 +1,23 @@
+#study{background:#eaf4f1;border:1px solid #cde3dd;border-radius:14px;padding:15px 19px;margin:0 0 22px}
+.studyHead,.closeBar,.studyLine,.study-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.studyHead,.closeBar{justify-content:space-between}
+.studyHead b{font-size:17px}.study-links{margin:9px 0}
+.study-links button,.studyHead button,.studyChip,#chartGuide button,.closeBar button{font-size:13px;padding:5px 10px;border-radius:7px}
+.study-links button.active{background:#076f64;color:#fff;border-color:#076f64}
+#study details{margin:4px 0 0}#study summary,.studyChip{color:#006957}
+.studyChip{background:#eff6f5;margin-bottom:7px}
+#guideDialog{color:#152e39;border:0;border-radius:17px;max-width:min(670px,94vw);width:670px;max-height:88vh;padding:0 24px 22px;box-shadow:0 18px 65px #071e3340}
+#guideDialog::backdrop{background:#09202f80}
+.closeBar{position:sticky;top:0;background:white;padding:14px 0;z-index:2}
+.closeBar button:disabled{visibility:hidden}
+#lessonBody{overflow-wrap:anywhere}
+#lessonBody h3{margin:14px 0 5px}
+.readout{padding:12px 14px;border-radius:8px;background:#edf4f8;margin:12px 0}
+.fork{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fork div{padding:14px 16px;background:#f3f6f7;border-radius:9px}
+.fork p{margin:4px 0 0}
+.tile{position:relative}.studyTag{font-size:12px;color:#07675d;display:inline-block;background:#e9f6f1;padding:2px 6px;border-radius:6px;margin-top:7px}
+#caseList article{display:flex;flex-direction:column;align-items:flex-start}
+#caseList article button{margin-top:auto}
+#chartGuide button{color:#00685b}
+@media(max-width:640px){.fork{grid-template-columns:1fr}#guideDialog{padding:0 15px 16px}#study{padding:12px}.studyLine{gap:0}}
