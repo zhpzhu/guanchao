@@ -1,6 +1,6 @@
 # 观潮 · 经济与金融观察台
 
-[打开公开学习版](https://zhpzhu.github.io/guanchao/) · [本地使用手册](使用说明.md) · [提问和交流](https://github.com/zhpzhu/guanchao/issues)
+[打开公开学习版](https://zhpzhu.github.io/guanchao/) · [本地使用手册](使用说明.md) · [讨论区](https://github.com/zhpzhu/guanchao/discussions) · [问题反馈](https://github.com/zhpzhu/guanchao/issues)
 
 从一个真实的问题开始。央行做了逆回购，自己的房贷就会降吗？原油降价，工厂采购成本就会降低吗？
 

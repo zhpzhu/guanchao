@@ -14,7 +14,7 @@ function classroom(data,publicMode=false){
  const from=b?label(b[0])+'　'+num(b[1])+x.unit+' → ':''
  const delta=b?a[1]-b[1]:0
  const trend=!b?'仅一条观测':!delta?'与前次持平':(delta>0?'上升 ':'下降 ')+num(Math.abs(delta))+(x.unit==='%'?' 个百分点':x.unit)
- return '<strong>'+from+label(a[0])+'　'+v+'</strong><br>'+trend+' · '+esc(x.status||x.src)+'<br>'+e.read
+ return '<strong>'+from+label(a[0])+'　'+v+'</strong><br>'+trend+' · '+esc(x.status||x.src)+'<br>'+(e.read||(!b?'需要更多观测才能比较方向。':!delta?'本次没有变化，不能单凭这一项推断政策转向或趋势反转。':'本期提示　'+(delta>0?e.up:e.down)))
  }
  function lesson(k){
  const x=data[k],e=explain(k,data)
@@ -48,7 +48,7 @@ function classroom(data,publicMode=false){
  }
  guide(0)
  function glossary(){
- show('<h2>指标词典</h2><p>例如输入“利率”“工资”“黄金”或指标代码。</p><input id="lookup" placeholder="名称、代码、分类"><div id="definitions"></div>')
+ show('<h2>指标词典</h2><details><summary>先弄懂几个常用词</summary><p>同比与去年同期比，环比与上一期比。</p><p>1 个基点等于 0.01 个百分点。3% 到 3.1% 是提高 10 个基点。</p><p>利差是两种利率的差额。重定价日是按合同重新计算贷款利率的日期。</p><p>宽松和紧缩描述融资条件，通胀和通缩描述总体物价，二者之间往往有时滞。</p><p>敞口指随价格变化而受影响的金额。例如外币应付减去应收就是净付款敞口。</p></details><p>例如输入“利率”“工资”“黄金”或指标代码。</p><input id="lookup" placeholder="名称、代码、分类"><div id="definitions"></div>')
  by('lookup').oninput=()=>{
  const s=by('lookup').value.trim().toLowerCase()
  const keys=entries.filter(k=>(k+data[k].name+explain(k,data).kind).toLowerCase().includes(s))
@@ -62,12 +62,29 @@ function classroom(data,publicMode=false){
  const clean=title.replaceAll('&#39;',"'").replaceAll('&amp;','&')
  newsItems.push({source,title:clean,u,t,r:route(clean),cached:x.fallback})
  }
+ function weigh(r){
+ const rules={
+ '资金面':['repoON',1,'操作利率上调，隔夜资金定价偏紧','操作利率下调，隔夜资金定价偏松','操作利率持平，不能仅根据操作量说降息'],
+ '贷款重定价':['5Y',1,'长期浮息贷款重定价可能增加成本','长期浮息贷款重定价可能节省利息','长期报价持平，先看加点是否变化'],
+ '供应与能源':['CL=F',5,'油价走高，燃料成本压力值得复核','油价走低，暂不支持油价持续上升的判断','油价持平，缺少价格确认'],
+ '价格传导':['PPI',1,'出厂价格同比读数上行，核对本企业原料报价','出厂价格同比读数回落，核对库存中的高价原料','同比持平，须看行业分项'],
+ '需求与生产':['PMI',1,'调查景气回升，再查是否越过 50','调查景气回落，再查订单与库存','景气读数持平，按行业复查'],
+ '就业与消费':['CNjob',1,'中国城镇失业率上行，复查可选消费订单','中国城镇失业率回落，复查工时与居民收入','失业率持平，暂无总量方向变化'],
+ '跨境成本':['USDfix',5,'美元中间价走高，美元净付款方承压','美元中间价走低，美元净收款方承压','中间价持平，再查实际结汇价']
+ }
+ const a=rules[r.name]
+ if(!a)return ''
+ const [key,n,up,down,flat]=a,x=data[key]
+ if(!x?.p||x.p.length<=n||explain(key,data).blocked)return ''
+ const [t,v]=x.p.at(-1),[s,b]=x.p.at(-1-n)
+ return '<div class="readout"><b>独立观察 · '+esc(x.name)+'</b><p>'+s+' 至 '+t+'　'+num(b)+' → '+num(v)+x.unit+'</p>'+(v>b?up:v<b?down:flat)+'。<br><small>这是该序列最近的变化，可能早于新闻或发生在其他地区，不能用来证明事件影响。</small></div>'
+ }
  function impact(i){
  const {source,title,u,t,r,cached}=newsItems[i]
  const head='<small>'+esc(source)+' · '+esc(t)+(cached?' · 缓存':'')+'</small><h2>'+esc(title)+'</h2>'+url(u,'打开原文')
  if(!r)return head+'<div class="readout">方向未定 · 没有足够的经济线索</div><p>先查发生地点、影响范围、实施时间和具体数字。若无法指出哪一笔收入、成本或负债会变，就先保留观察。</p>'
  const k=r.keys.filter(v=>data[v]?.p?.length&&!explain(v,data).blocked)
- return head+'<div class="readout">'+r.name+' · '+r.bias+'<br>'+r.first+'</div><h3>如果消息得到确认</h3><p>'+r.chain+'。</p><h3>谁可能受益，谁可能承压</h3><p>'+r.who+'。</p><h3>行动前先验证</h3><p>'+r.act+'。</p><p><b>推翻条件</b>　'+r.stop+'。</p><small>标题匹配的条件情景，不代表事件已经引发这些变化。以下指标未做事件前后因果检验。</small>'+related(r.keys)+k.slice(0,2).map(v=>'<p class="readout">'+esc(data[v].name)+'<br>'+reading(v)+'</p>').join('')
+ return head+'<div class="readout">'+r.name+' · '+r.bias+'<br>'+r.first+'</div><h3>如果消息得到确认</h3><p>'+r.chain+'。</p><h3>谁可能受益，谁可能承压</h3><p>'+r.who+'。</p><h3>行动前先验证</h3><p>'+r.act+'。</p><p><b>推翻条件</b>　'+r.stop+'。</p>'+weigh(r)+'<small>标题匹配的条件情景，不代表事件已经引发这些变化。以下指标未做事件前后因果检验。</small>'+related(r.keys)+k.slice(0,2).map(v=>'<p class="readout">'+esc(data[v].name)+'<br>'+reading(v)+'</p>').join('')
  }
  function drawCases(){
  const unique=new Map()
