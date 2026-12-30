@@ -28,7 +28,21 @@ assert((await p.locator('#lessonBody').innerText()).includes('月均价'))
 await p.keyboard.press('Escape')
 await tab('method')
 assert.equal(await p.locator('#audit .sourceRow').count(),counts[0])
-// later checks
+if(rev>=3){
+ assert(counts[2]>=15&&counts[3]>=12)
+ await tab('radar')
+ await p.selectOption('#match','1')
+ const card=p.locator('#feed article').first()
+ await card.locator('summary').click()
+ assert((await card.innerText()).includes('推翻条件'))
+ console.log('events matched',await p.locator('#hits').innerText())
+ await p.screenshot({path:'checkpoints/news'+rev+'.png'})
+ await p.fill('#findNews','zzzznomatch')
+ assert.equal(await p.locator('#feed article').count(),0)
+ await tab('overview')
+ assert(await p.locator('#brief article').count()>=10)
+}
+ // later checks
 assert.deepEqual(errors,[])
 console.log('OK '+version)
 }finally{await b.close()}

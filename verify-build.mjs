@@ -13,3 +13,10 @@ if(fs.existsSync('previous.json')){
 }
 assert(!fs.readFileSync('dist/index.html','utf8').includes('/*APP*/'))
 console.log('snapshot validated',series.length)
+assert(a.events.length>10)
+assert.equal(new Set(a.events.map(x=>x.url)).size,a.events.length)
+for(const x of a.events)assert(x.url.startsWith('https://')&&x.title&&isFinite(Date.parse(x.t)))
+for(const x of a.insights)if(x.m){
+ const y=a.series[x.key]
+ assert(!y.stale&&!y.fallback&&x.m.v===y.p.at(-1)[1])
+}

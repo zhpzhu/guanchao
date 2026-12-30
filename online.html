@@ -1,8 +1,9 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>观潮 · 全球经济观察台</title><style>/*STYLE*/</style>
 <header><strong>观潮</strong><span>全球经济观察台</span><small id="stamp"></small><a href="https://github.com/zhpzhu/guanchao">GitHub ↗</a></header>
 <main>
-<nav id="tabs"><button data-tab="overview">今日观察</button><button data-tab="library">指标与走势</button><button data-tab="past">历史案例</button><button data-tab="method">来源与更新</button></nav>
-<section id="overview"><div id="digest"></div><div id="focus" class="grid"></div><div id="study"></div><div id="caseList"></div></section>
+<nav id="tabs"><button data-tab="overview">今日观察</button><button data-tab="radar">事件雷达</button><button data-tab="library">指标与走势</button><button data-tab="past">历史案例</button><button data-tab="method">来源与更新</button></nav>
+<section id="overview"><div id="digest"></div><div id="focus" class="grid"></div><div id="brief"></div><div id="study"></div><div id="caseList"></div></section>
+<section id="radar"><h2>事件雷达</h2><p>标题和日期来自发布方，点原文查完整内容。按主题连接当前数据，推演的是条件情景。没有合适指标时只留线索。</p><div id="newsFilter" class="row"><input id="findNews" type="search" placeholder="搜索新闻或机构"><select id="channel"><option value="">全部渠道</option></select><select id="match"><option value="">全部线索</option><option value="1">有传导分析</option><option value="0">只看未判断</option></select><span id="hits"></span></div><div id="feed" class="cols"></div><button id="next">再看 16 条</button></section>
 <section id="library"><div class="row"><h2>公开指标库</h2><input id="query" type="search" placeholder="搜索黄金、就业、LPR…"><select id="filter"><option value="">全部分类</option></select><span id="amount"></span></div>
 <article><div class="row"><select id="ticker"></select><select id="range"><option value="30">最近 30 期</option><option value="90">最近 90 期</option><option value="500">全部记录</option></select><button id="download">下载 CSV</button></div><div id="detail"></div></article>
 <div id="live" class="grid"></div></section>

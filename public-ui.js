@@ -60,3 +60,44 @@ $('examples').innerHTML=cases.map(([title,a,b,c,keys,q,tip,after])=>{
 }).join('')
 const guide=classroom(data,true)
 if(!guide.newsItems.length)$('caseList').innerHTML=''
+const observations=snap.insights
+const byTopic=Object.fromEntries(observations.map(x=>[x.id,x]))
+function evidence(key,m){
+ const x=data[key]
+ if(!m||!x)return '<div class="evidence"><small>'+safe(x?.name||key)+' · 缺项、错期、滞后或使用备用快照，暂不判断。</small></div>'
+ const change=x.unit==='%'?fmt(m.delta)+' 个百分点':m.b>0?pct(100*m.delta/m.b):fmt(m.delta)+x.unit
+ return '<div class="evidence"><div class="line">'+go(key)+'<span>'+(m.delta>0?'+':'')+change+'</span></div><small>'+date(x,m.start)+' → '+date(x,m.end)+'　'+fmt(m.b)+' → '+fmt(m.v)+' '+safe(x.unit)+' · '+link(x.url,x.src)+'</small></div>'
+}
+const row=(title,t)=>'<div class="explain-row"><b>'+title+'</b><span>'+safe(t)+'</span></div>'
+function analysis(x){
+ return '<p class="now">'+safe(x.topic)+' · '+safe(x.verdict)+'</p>'+evidence(x.key,x.m)+evidence(x.secondary,x.other)+row('上下游',x.chain)+row('影响分化',x.impact)+row('推翻条件',x.stop)+row('行动前',x.act)
+}
+function bulletin(e){
+ const x=byTopic[e.topic]
+ return '<article><div class="line"><span class="topic">'+safe(e.src)+(e.cached?' · 缓存':'')+'</span><span class="time">'+safe(e.t.replace('T',' ').replace('Z',' UTC'))+'</span></div><h3>'+link(e.url,e.title)+'</h3>'+(x?'<p>'+safe(x.topic)+' · '+safe(e.relation)+'</p><small>'+safe(x.chain)+'</small><details><summary>当前背景与推演</summary><p class="meta">以下为独立观测，可能早于报道。不能证明新闻已经引发这些变化。</p>'+analysis(x)+'</details>':'<small>方向未定 · 先确认涉及的业务、地区与实施时间。</small>')+'</article>'
+}
+const sources=[...new Set(snap.events.map(x=>x.src))]
+for(const s of sources)$('channel').add(new Option(s,s))
+let limit=16
+function feed(reset){
+ if(reset)limit=16
+ const q=$('findNews').value.toLowerCase(),c=$('channel').value,r=$('match').value
+ const a=snap.events.filter(e=>(!c||e.src===c)&&(!r||Number(r)===+!!e.topic)&&(e.title+e.src+(byTopic[e.topic]?.topic||'')).toLowerCase().includes(q))
+ $('hits').textContent=a.length+' 条 · 展示 '+Math.min(limit,a.length)+' 条'
+ $('feed').innerHTML=a.slice(0,limit).map(bulletin).join('')||'暂无匹配线索'
+ $('next').hidden=a.length<=limit
+}
+$('findNews').oninput=$('channel').onchange=$('match').onchange=()=>feed(true)
+$('next').onclick=()=>{limit+=16;feed(false)}
+feed(true)
+function brief(){
+ const topics=observations.filter(x=>x.m)
+ $('digest').innerHTML='<small>本期观察　/　按最新有效观测计算</small><h2>'+topics.filter(x=>['factory','usjobs','rates'].includes(x.id)).map(x=>x.topic+' · '+x.verdict).join('　')+'</h2><div class="line light"><span>'+fresh.length+' / '+ids.length+' 条本轮采集　·　'+valid.length+' 条时效合格　·　'+snap.events.length+' 条新闻和公告　·　'+sources.length+' 个渠道</span><button id="toFeed">查看事件 →</button></div>'
+ if(!topics.length)$('digest').querySelector('h2').textContent='缺少有效观测，暂缓判断'
+ $('toFeed').onclick=()=>{tab('radar');$('match').value='1';feed(true)}
+ $('brief').innerHTML='<div class="line"><h2>本期研判</h2><small>按指标观测期比较，行业影响是条件推演</small></div><div class="cols">'+observations.slice().sort((a,b)=>+!!b.m-+!!a.m).map(x=>{
+ const item=snap.events.find(e=>e.topic===x.id&&!e.cached)
+ return '<article><span class="topic">'+x.topic+'</span><h3>'+x.verdict+'</h3>'+evidence(x.key,x.m)+(item?'<small>相关报道 '+item.t.slice(0,10)+'　'+link(item.url,item.title)+'</small>':'')+'<details><summary>传导、反证与行动</summary>'+analysis(x)+'</details></article>'
+ }).join('')+'</div>'
+}
+brief()
