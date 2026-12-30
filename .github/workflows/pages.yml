@@ -24,7 +24,17 @@ jobs:
         with:
           node-version: '24'
       - run: node lesson-test.mjs
+      - uses: actions/cache/restore@v4
+        with:
+          path: previous.json
+          key: snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: snapshot-v2-
       - run: node public.mjs
+      - run: node verify-build.mjs && cp dist/indicators.json previous.json
+      - uses: actions/cache/save@v4
+        with:
+          path: previous.json
+          key: snapshot-v2-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
