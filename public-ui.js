@@ -64,7 +64,11 @@ const observations=snap.insights
 const byTopic=Object.fromEntries(observations.map(x=>[x.id,x]))
 function evidence(key,m){
  const x=data[key]
- if(!m||!x)return '<div class="evidence"><small>'+safe(x?.name||key)+' · 缺项、错期、滞后或使用备用快照，暂不判断。</small></div>'
+ if(!m||!x){
+ const reason=!x?.p?.length?'本轮没有可用数据':x.fallback?'本轮获取失败，保留上次快照':x.stale?'观测日期超过时效要求':x.p.length<2?'只有一个观测值':'比较窗口内缺期或间隔过长'
+ const latest=x?.p?.length?'<div>'+x.p.slice(-2).map(([t,v])=>date(x,t)+'　'+fmt(v)+safe(x.unit)).join('　/　')+'</div>':''
+ return '<div class="evidence">'+(go(key)||safe(x?.name||key))+latest+'<small class="warn">'+reason+'，暂不推断方向。</small></div>'
+ }
  const change=x.unit==='%'?fmt(m.delta)+' 个百分点':m.b>0?pct(100*m.delta/m.b):fmt(m.delta)+x.unit
  return '<div class="evidence"><div class="line">'+go(key)+'<span>'+(m.delta>0?'+':'')+change+'</span></div><small>'+date(x,m.start)+' → '+date(x,m.end)+'　'+fmt(m.b)+' → '+fmt(m.v)+' '+safe(x.unit)+' · '+link(x.url,x.src)+'</small></div>'
 }
@@ -82,7 +86,7 @@ let limit=16
 function feed(reset){
  if(reset)limit=16
  const q=$('findNews').value.toLowerCase(),c=$('channel').value,r=$('match').value
- const a=snap.events.filter(e=>(!c||e.src===c)&&(!r||Number(r)===+!!e.topic)&&(e.title+e.src+(byTopic[e.topic]?.topic||'')).toLowerCase().includes(q))
+ const a=snap.events.filter(e=>(!$('onlyNew').checked||snap.change.events.includes(e.url))&&(!c||e.src===c)&&(!r||Number(r)===+!!e.topic)&&(e.title+e.src+(byTopic[e.topic]?.topic||'')).toLowerCase().includes(q))
  $('hits').textContent=a.length+' 条 · 展示 '+Math.min(limit,a.length)+' 条'
  $('feed').innerHTML=a.slice(0,limit).map(bulletin).join('')||'暂无匹配线索'
  $('next').hidden=a.length<=limit
@@ -101,3 +105,5 @@ function brief(){
  }).join('')+'</div>'
 }
 brief()
+
+$('onlyNew').onchange=()=>feed(true)

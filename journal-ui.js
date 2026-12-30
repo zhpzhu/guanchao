@@ -33,8 +33,10 @@ function journalPage(){
  $('refreshTip').onclick=()=>{location.search='?at='+Date.parse(meta.builtAt)}
  }
  }catch{}}
- setInterval(notify,900000)
+ notify();setInterval(notify,900000)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)notify()})
  }
 }
 journalPage()
+
+if(Date.now()-Date.parse(snap.builtAt)>12*3600000)$('stamp').textContent+=' · 已超过 12 小时，请检查更新记录'
